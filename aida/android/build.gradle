@@ -1,0 +1,32 @@
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.buildDir = "../build"
+
+// app_links y otros plugins pueden usar compileSdk = flutter.compileSdkVersion antes de que el FGP
+// cree la extensión en :app. Compat mínima solo para subproyectos que no son la app.
+class AidaFlutterCompat {
+	int compileSdkVersion = 35
+	int minSdkVersion = 21
+	int targetSdkVersion = 35
+}
+
+subprojects { sub ->
+	sub.beforeEvaluate {
+		if (sub.name != "app" && sub.extensions.findByName("flutter") == null) {
+			sub.extensions.create("flutter", AidaFlutterCompat)
+		}
+	}
+}
+
+subprojects {
+	project.buildDir = "${rootProject.buildDir}/${project.name}"
+}
+
+tasks.register("clean", Delete) {
+    delete rootProject.buildDir
+}
